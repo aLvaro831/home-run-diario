@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Home Run Diario: juego de cultura general en 25 segundos</title>
+<meta name="description" content="Home Run Diario es un juego gratis de cultura general: 25 segundos, una pregunta y un solo bateo. Cuanto más rara sea tu respuesta, más lejos vuela la pelota. Misión nueva cada día.">
+<meta name="theme-color" content="#081420">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="⚾ Home Run Diario">
+<meta property="og:description" content="25 segundos, una pregunta y un solo bateo. ¿Hasta dónde mandas la pelota?">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f6eeda'/%3E%3Cpath d='M14 10c12 12 12 32 0 44M50 10c-12 12-12 32 0 44' fill='none' stroke='%23d5392c' stroke-width='4' stroke-dasharray='5 3'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Home Run Diario","description":"Juego web de cultura general con temática de béisbol. 25 segundos para encontrar las respuestas más raras.","inLanguage":"es","genre":["Trivia","Palabras"],"gamePlatform":"Navegador web","applicationCategory":"Game","operatingSystem":"Cualquiera","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+<style>
+/*FUENTES*/
+:root{
+  --noche:#081420; --tablero:#0f2f27; --tablero2:#0a221c; --linea:#2c5c4d; --crema:#f6eeda; --tinta:#14261f; --apagado:#b4c8ba;
+  --ambar:#ffb938; --costura:#d5392c; --costura2:#9c2016;
+  --comun:#63d583; --rara:#5aaeff; --epica:#bd8bff; --legendaria:#ffcb45; --imposible:#ff6152;
+  --rotulo:"Barlow Condensed","Arial Narrow",sans-serif;
+  --texto:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --alto:100dvh; --r:14px;
+}
+*{box-sizing:border-box}
+html{background:var(--noche);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--crema);font:17px/1.5 var(--texto);min-height:100vh;overflow-x:hidden}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
+h1,h2,h3{font-family:var(--rotulo);font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+a{color:var(--ambar)}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#campo{position:fixed;inset:0 0 auto 0;width:100%;height:100vh;display:block;z-index:0}
+main,header.barra{position:relative;z-index:1}
+.punto{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:9px}
+
+/* Barra superior */
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 0;max-width:1100px;margin:auto}
+.racha{font:600 19px/1 var(--rotulo);text-shadow:0 1px 5px #000}
+.iconos{display:flex;gap:8px;margin-left:auto}
+.icono{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:rgba(8,20,32,.66);color:var(--crema)}
+.icono:hover{background:rgba(8,20,32,.92)}
+.icono svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Botones */
+.boton{display:block;width:100%;min-height:56px;padding:10px 20px;border:0;border-radius:var(--r);font:700 24px/1.12 var(--rotulo);text-align:center;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+.rojo{background:var(--costura);color:#fff;box-shadow:0 5px 0 var(--costura2)}
+.rojo:hover{background:#df4437}
+.rojo:active{transform:translateY(4px);box-shadow:0 1px 0 var(--costura2)}
+.claro{background:var(--crema);color:var(--tinta);box-shadow:0 5px 0 #b9ac8a}
+.claro:hover{background:#fff8e6}
+.claro:active{transform:translateY(4px);box-shadow:0 1px 0 #b9ac8a}
+.verde{background:rgba(8,20,32,.72);color:var(--crema)}
+.verde:hover{background:rgba(8,20,32,.95)}
+dialog .verde{background:var(--tablero)} dialog .verde:hover{background:#17463a}
+.boton small{display:block;font:400 15px/1.3 var(--texto)}
+.boton:disabled{opacity:.5;cursor:default}
+
+/* Portada */
+#portada .primera{min-height:calc(100svh - 56px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:0 18px calc(22px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
+.titular{width:100%;text-align:center}
+.titular canvas{display:block;width:min(88%,380px);margin:2px auto 0;height:auto;filter:drop-shadow(0 2px 6px #000)}
+.acciones{width:100%;display:grid;gap:13px}
+.acciones #bDiaria{min-height:76px;font-size:30px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.trio .boton{font-size:20px;padding:9px 4px;min-height:60px}
+.trio small{font-size:14px}
+.reto{display:inline-block;background:var(--ambar);color:#2a1a00;border-radius:99px;padding:5px 16px;font-weight:600;margin:12px 0 0}
+.explica{background:var(--tablero2);padding:44px 20px 34px}
+.explica>div{max-width:680px;margin:auto}
+.explica h2{font-size:32px;margin:34px 0 10px}
+.explica h2:first-child{margin-top:0}
+.tablaR{width:100%;border-collapse:collapse;margin:14px 0}
+.tablaR th,.tablaR td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--linea);font-variant-numeric:tabular-nums}
+.tablaR th{font-size:15px;color:var(--apagado);font-weight:600}
+.tablaR td:nth-child(n+2),.tablaR th:nth-child(n+2){text-align:right}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:26px;padding-top:16px;border-top:1px solid var(--linea)}
+.enlace{background:none;border:0;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:4px;color:var(--crema)}
+details{border-bottom:1px solid var(--linea)}
+summary{padding:13px 0;font-weight:600;cursor:pointer}
+
+/* Juego */
+#juego{position:fixed;top:0;left:0;right:0;height:var(--alto);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));max-width:620px;margin:auto;z-index:2;pointer-events:none}
+#juego>*{pointer-events:auto}
+.hud{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;margin-bottom:8px}
+.turnos{display:flex;justify-content:center;gap:9px}
+.turnos i{width:13px;height:13px;border-radius:50%;border:2px solid var(--crema);background:rgba(8,20,32,.5)}
+.turnos i.hecho{background:var(--c);border-color:var(--c)}
+.turnos i.ya{background:var(--crema);box-shadow:0 0 0 4px rgba(246,238,218,.28)}
+#tarjeta{background:var(--crema);color:var(--tinta);border-radius:var(--r);padding:14px 18px 17px;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.42)}
+#tarjeta.entra{animation:entra .32s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes entra{from{opacity:0;transform:translateY(-16px) scale(.97)}}
+#turno{font:600 16px/1.3 var(--texto);color:#56675d}
+#pregunta{font:700 clamp(26px,7.4vw,38px)/1.06 var(--rotulo);margin-top:3px;text-wrap:balance}
+.hueco{flex:1;min-height:0;pointer-events:none!important}
+#juego.bateando>*:not(#vuelo){visibility:hidden;pointer-events:none}
+#vuelo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));font-family:var(--rotulo);text-align:center;text-shadow:0 2px 10px #000,0 0 3px #000;pointer-events:none}
+#metros{font-size:clamp(52px,16vw,84px);line-height:.95;font-weight:700;font-variant-numeric:tabular-nums;min-height:1em}
+#golpe{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:26px;opacity:0;transform:translateY(16px) scale(.94);transition:opacity .25s,transform .4s cubic-bezier(.2,1.3,.4,1)}
+#golpe.sale{opacity:1;transform:none}
+#golpe b{font-size:clamp(50px,15vw,84px);line-height:.95;color:var(--c)}
+#golpe span{font-size:clamp(26px,7vw,36px);font-weight:700;line-height:1.1;text-wrap:balance}
+#saltar{align-self:flex-end;pointer-events:auto;text-shadow:none;width:auto;padding:0 18px;border-radius:99px;font:600 18px/1 var(--rotulo)}
+#aviso{display:block;min-height:26px;text-align:center;font-size:17px;font-weight:600;line-height:1.35;text-shadow:0 1px 5px #000,0 0 2px #000;margin-bottom:6px}
+#aviso.mal{color:#ffb3a8}
+.entrada{display:flex;align-items:center;gap:8px;background:var(--crema);border-radius:var(--r);padding:7px;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.entrada input{flex:1;min-width:0;height:50px;border:0;background:none;color:var(--tinta);padding:0 4px 0 2px;font-size:20px;font-weight:600}
+.entrada input:focus{outline:0}
+.entrada:focus-within{box-shadow:0 0 0 3px var(--ambar),0 8px 28px rgba(0,0,0,.4)}
+.entrada input::placeholder{color:#6a776d;font-weight:400}
+.entrada .boton{flex:none;width:auto;min-height:50px;font-size:21px;padding:8px 17px;box-shadow:none;border-radius:9px}
+.aro{position:relative;flex:none;width:50px;height:50px;display:grid;place-items:center;font:700 23px/1 var(--rotulo);color:var(--tinta);font-variant-numeric:tabular-nums}
+.aro svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.aro circle{fill:none;stroke-width:5;stroke:#d9cfb4}
+.aro circle+circle{stroke:#1c8a6b;stroke-linecap:round;stroke-dasharray:100}
+.lee .aro circle+circle{stroke:#b9ac8a}
+.urge .aro{color:#b3261a;animation:late .5s infinite alternate}
+.urge .aro circle+circle{stroke:var(--costura)}
+@keyframes late{to{transform:scale(1.1)}}
+.falla{animation:falla .26s}
+@keyframes falla{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#salida{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+#salida h2{font-size:clamp(40px,12vw,60px);line-height:.98;text-shadow:0 2px 12px #000}
+#salida .boton{max-width:440px;font-size:34px;min-height:78px}
+#salidaP{margin:8px 0 0;font-size:18px;text-shadow:0 1px 6px #000}
+#lunar{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;font-family:var(--rotulo);padding:16px}
+#lunar.ver{opacity:1}
+#lunar b{font-size:clamp(84px,26vw,200px);line-height:.88;color:#fff;text-shadow:0 0 18px #7a5cff,0 0 60px #2d7dff;font-weight:700}
+#lunar span{font-size:clamp(32px,9vw,66px);font-weight:700;color:var(--ambar);text-shadow:0 2px 14px #000}
+#lunar em{font:600 18px/1.3 var(--texto);margin-top:10px;text-shadow:0 1px 6px #000}
+
+/* Resultados */
+#resultado{min-height:calc(100svh - 56px);display:flex;flex-direction:column;justify-content:flex-end;max-width:560px;margin:auto;padding:24vh 18px calc(22px + env(safe-area-inset-bottom));text-align:center}
+#resultado::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,20,32,.15),rgba(8,20,32,.55) 34%,rgba(8,20,32,.93) 66%)}
+#resultado h2{font-size:clamp(50px,15vw,78px);line-height:.95;color:var(--c,var(--crema));text-shadow:0 2px 14px #000}
+#resultado .resp1{font:700 clamp(28px,8vw,40px)/1.08 var(--rotulo);margin:4px 0 0;text-wrap:balance}
+.datosR{font:600 24px/1.2 var(--rotulo);margin:8px 0 0;font-variant-numeric:tabular-nums}
+.fraseR{margin:6px 0 0;color:var(--apagado);text-wrap:balance}
+.equivale{display:inline-block;background:rgba(246,238,218,.14);border-radius:99px;padding:4px 15px;margin:10px auto 0;font-size:16px}
+.regla{position:relative;height:56px;margin:20px 4px 0;text-align:left}
+.regla::before{content:"";position:absolute;left:0;right:0;top:8px;height:8px;border-radius:9px;background:rgba(246,238,218,.2)}
+.regla>i{position:absolute;left:0;top:8px;height:8px;border-radius:9px;background:var(--c);animation:crece 1s cubic-bezier(.2,.7,.2,1)}
+@keyframes crece{from{width:0}}
+.regla b{position:absolute;top:3px;width:2px;height:18px;background:var(--crema);opacity:.75}
+.regla span{position:absolute;top:25px;font-size:14px;line-height:1.2;color:var(--apagado);transform:translateX(-50%);white-space:nowrap}
+.regla span.fin{transform:translateX(-100%)}
+#suma{font:700 clamp(84px,26vw,132px)/.9 var(--rotulo);color:var(--ambar);font-variant-numeric:tabular-nums;text-shadow:0 2px 16px #000}
+.jugadas{display:grid;margin:16px 0 0;text-align:left}
+.jugadas button{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:4px 8px;width:100%;min-height:56px;padding:8px 2px;background:none;border:0;border-bottom:1px solid rgba(246,238,218,.2);text-align:left}
+.jugadas .punto{margin:0;width:13px;height:13px}
+.jugadas small{display:block;font-size:15px;line-height:1.25;color:var(--apagado)}
+.jugadas b{font:700 22px/1.1 var(--rotulo)}
+.fila .verde{background:rgba(246,238,218,.16)} .fila .verde:hover{background:rgba(246,238,218,.26)}
+.fila{display:grid;gap:12px;margin-top:20px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.par .boton{font-size:21px}
+.centro{text-align:center}
+.resp h3{font-size:22px;color:var(--c);margin:20px 0 8px}
+.resp h3 small{font:400 15px var(--texto);color:var(--apagado)}
+.lista{display:flex;flex-wrap:wrap;gap:4px 14px}
+.lista span{font-size:16px;line-height:1.45}
+.lista .pista{color:var(--apagado)}
+.lista .si{color:var(--tinta);background:var(--c);font-weight:600;border-radius:6px;padding:0 8px}
+.nuevas{color:var(--ambar);font-weight:600;margin-top:8px}
+
+/* Ventanas */
+dialog{width:min(580px,100%);max-width:100%;max-height:100dvh;height:fit-content;margin:auto;padding:0;border:0;border-radius:var(--r);background:var(--tablero2);color:var(--crema)}
+dialog::backdrop{background:rgba(2,8,12,.72)}
+dialog[open]{animation:entra .22s ease-out}
+.vent{padding:0 20px 28px}
+.cab{position:sticky;top:0;background:var(--tablero2);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0 10px;margin-bottom:8px;z-index:1}
+.cab h2{font-size:32px}
+.vent h3{font-size:23px;margin:24px 0 8px}
+.vent .resp h3{margin:20px 0 8px}
+.menu{display:grid;margin:0;padding:0;list-style:none}
+.menu button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linea);padding:13px 4px;font:600 23px/1.2 var(--rotulo)}
+.menu button:hover{color:var(--ambar)}
+.pares{display:grid;grid-template-columns:1fr auto;gap:0 14px;margin:0}
+.pares dt,.pares dd{padding:9px 0;border-bottom:1px solid var(--linea);margin:0}
+.pares dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.progreso{height:10px;border-radius:9px;background:#02100c;margin:5px 0 14px;overflow:hidden}
+.progreso i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.semanal{padding:14px 0 2px}
+.semanal div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.semanal.si div:first-child{color:var(--ambar)}
+.dias button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 2px;background:none;border:0;border-bottom:1px solid var(--linea);text-align:left}
+.dias button:hover{color:var(--ambar)}
+.dias span{color:var(--apagado)} .dias b{font:700 21px/1 var(--rotulo)}
+.medallas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 10px}
+.medalla{font-size:15px;line-height:1.3;color:var(--apagado)}
+.medalla b{display:block;color:var(--crema)}
+.medalla .m{font-size:30px;line-height:1.25;filter:grayscale(1);opacity:.4}
+.medalla.si .m{filter:none;opacity:1}
+.campoF{display:block;margin:8px 0 18px}
+.campoF>span{display:block;font-weight:600;margin-bottom:6px}
+.campoF input[type=text],.campoF select{width:100%;height:52px;border:1px solid var(--linea);border-radius:10px;background:#06140f;padding:0 12px;font-size:18px}
+.campoF input[type=range]{width:100%;accent-color:var(--ambar)}
+.colores{display:flex;gap:10px;flex-wrap:wrap}
+.colores button{width:46px;height:46px;border-radius:50%;border:3px solid transparent}
+.colores [aria-pressed=true]{border-color:var(--crema);outline:2px solid var(--tablero2);outline-offset:-5px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--linea)}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--ambar);margin:2px 0 0}
+.check small{display:block;font-size:15px;color:var(--apagado)}
+.barras{display:flex;align-items:flex-end;gap:4px;height:90px;border-bottom:1px solid var(--linea)}
+.barras i{flex:1;background:var(--ambar);min-height:2px;border-radius:3px 3px 0 0}
+body.con-cookies #portada .primera{padding-bottom:178px}
+#cookies{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--crema);color:var(--tinta);padding:14px 16px calc(14px + env(safe-area-inset-bottom));font-size:15px;line-height:1.4}
+#cookies>div{max-width:760px;margin:auto}
+#cookies .bot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#cookies button{flex:1 1 90px;min-height:44px;line-height:1.15;background:var(--tablero);color:var(--crema);border:0;border-radius:10px;font-weight:600;padding:6px 10px}
+#chivato{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:var(--crema);color:var(--tinta);font-weight:600;padding:11px 20px;border-radius:99px;max-width:92vw;text-align:center;box-shadow:0 6px 24px #000a}
+@media (min-width:900px) and (min-height:481px){ #portada .primera{max-width:none;align-items:flex-start;padding-left:4vw;padding-bottom:4vh} .titular,.acciones{width:min(29vw,400px)} .titular canvas{width:100%;max-width:none;margin:0} .trio .boton{font-size:18px} .barra{max-width:none;padding-left:4vw} body.con-cookies #portada .primera{padding-bottom:130px} }
+@media (max-height:740px) and (max-width:899px){ .titular canvas{width:236px} }
+.tablaR td:last-child{white-space:nowrap}
+@media (max-height:640px){  .acciones #bDiaria{min-height:60px;font-size:26px} #resultado{padding-top:12vh} }
+@media (max-height:480px){ /* teclado abierto o móvil apaisado */
+  .hud{margin-bottom:2px} .hud .icono{width:40px;height:40px}
+  #tarjeta{padding:7px 14px 10px} #turno{font-size:14px;line-height:1.2} #pregunta{font-size:clamp(21px,5.8vw,27px);margin-top:0}
+  #aviso{font-size:15px;margin-bottom:3px;min-height:21px}
+  #golpe b{font-size:42px} #golpe span{font-size:22px} #metros{font-size:42px} #golpe{padding-bottom:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="campo" aria-hidden="true"></canvas>
+
+<header class="barra" id="barra">
+  <div class="racha" id="racha"></div>
+  <div class="iconos">
+    <button class="icono" id="bSonido" type="button"></button>
+    <button class="icono" type="button" data-a="menu" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section id="portada">
+    <div class="primera">
+      <div class="titular">
+        <h1><span class="oculto">Home Run Diario, el juego de cultura general de 25 segundos</span><canvas id="titulo" aria-hidden="true"></canvas></h1>
+
+        <div class="reto" id="reto" hidden></div>
+      </div>
+      <div class="acciones">
+        <button class="boton rojo" id="bDiaria" type="button"></button>
+        <div class="trio">
+          <button class="boton verde" type="button" data-a="elegir">Práctica<small>Sin límite</small></button>
+          <button class="boton verde" type="button" data-a="semana">Retos<small id="tSemana"></small></button>
+          <button class="boton verde" type="button" data-a="archivo">Archivo<small>Otros días</small></button>
+        </div>
+      </div>
+    </div>
+    <div class="explica"><div>
+      <h2>Cuanto más rara sea tu respuesta, más lejos vuela la pelota</h2>
+      <p>Te sale una pregunta, como «Islas del Mediterráneo» o «Cosas que caben en un bolsillo», y tienes 25 segundos para escribir una respuesta. Si está en la lista, bateas. Las evidentes se quedan en el campo y las que casi nadie recuerda salen del estadio.</p>
+      <p>En cada pregunta hay una única respuesta 1 OF 1 que manda la pelota hasta la Luna.</p>
+      <h2>Qué vale cada respuesta</h2>
+      <table class="tablaR"><thead><tr><th>Rareza</th><th>En el juego</th><th>Puntos</th><th>Distancia</th></tr></thead><tbody id="tablaR"></tbody></table>
+      <p>No hay sorteos: la rareza de cada respuesta está fijada de antemano. Son 350 preguntas y más de <span id="nRespuestas"></span> respuestas.</p>
+      <h2>No hace falta clavar la palabra</h2>
+      <p>Escribe como te salga. Si la respuesta es Natación, también vale nadar. Las tildes, los plurales y las erratas dan igual.</p>
+      <h2>Una misión nueva cada día</h2>
+      <p>Son tres preguntas, las mismas para todo el mundo, y cambian a medianoche. Solo se juegan una vez. Si te pierdes alguna, la tienes 30 días en el archivo.</p>
+      <div id="anuncio" hidden></div>
+      <footer><nav id="pie" aria-label="Información"></nav></footer>
+    </div></div>
+  </section>
+
+  <section id="juego" hidden aria-label="Partida">
+    <div class="hud">
+      <button class="icono" id="salir" type="button" aria-label="Salir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="turnos" id="turnos" aria-hidden="true"></div>
+    </div>
+    <div id="salida">
+      <div><h2 id="salidaT"></h2><p id="salidaP"></p></div>
+      <button class="boton rojo" id="alBate" type="button">¡AL BATE!</button>
+    </div>
+    <div id="tarjeta"><div id="turno"></div><div id="pregunta" aria-live="polite"></div></div>
+    <div class="hueco" id="hueco"></div>
+    <div id="vuelo" hidden><output id="metros">0 m</output><div id="golpe" role="status"></div><button class="icono" id="saltar" type="button">Saltar</button></div>
+    <div id="aviso" role="status"></div>
+    <form class="entrada" id="forma" autocomplete="off">
+      <div class="aro"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" pathLength="100"/><circle id="aroT" cx="25" cy="25" r="21" pathLength="100"/></svg><span id="reloj" aria-hidden="true"></span><span class="oculto" id="relojTexto"></span></div>
+      <input id="caja" type="text" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60">
+      <button class="boton rojo" type="submit">Batear</button>
+    </form>
+  </section>
+
+  <section id="resultado" hidden></section>
+</main>
+
+<div id="lunar" aria-live="assertive"><b>1 OF 1</b><span>¡HASTA LA LUNA!</span><em id="lunarT"></em></div>
+<dialog id="ventana" aria-labelledby="ventT"><div class="vent"><div class="cab"><h2 id="ventT"></h2><button class="icono" id="ventX" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="ventC"></div></div></dialog>
+<div id="cookies" hidden><div>Tu progreso se guarda solo en este navegador. Los anuncios, si los hay, solo usarán cookies con tu permiso.<div class="bot"><button type="button" data-c="no">Solo necesarias</button><button type="button" data-c="si">Aceptar todas</button><button type="button" data-c="cfg">Configurar</button></div></div></div>
+<div id="chivato" role="status" hidden></div>
+<noscript><p style="position:relative;z-index:2;padding:20px">Home Run Diario necesita JavaScript para funcionar.</p></noscript>
+
+<script type="text/plain" id="sinonimos">/*SINONIMOS*/</script>
+<script type="application/json" id="banco">/*BANCO*/</script>
+<script>/*ESCENA*/</script>
+<script>
+'use strict';
+(() => {
+/* ============ CONFIGURACIÓN: lo que debes rellenar antes de publicar ============ */
+const CONFIG = {
+  adsenseCliente: '',   // p. ej. 'ca-pub-0000000000000000'. Vacío = sin anuncios.
+  adsenseBloque: '',    // id del bloque de anuncio (data-ad-slot)
+  titular: '',          // nombre del responsable de la web, para el aviso de privacidad
+  contacto: ''          // correo público de contacto
+};
+const SEGUNDOS = 25;
+const CLAVE = 'homerundiario.v1';
+
+/* ============ UTILIDADES ============ */
+const $ = id => document.getElementById(id);
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const azar = (a, b) => a + Math.random() * (b - a);
+const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+const mez = (a, b, t) => a + (b - a) * t;
+const suave = t => { t = lim(t, 0, 1); return t * t * (3 - 2 * t); };
+const calma = matchMedia('(prefers-reduced-motion: reduce)');
+function semilla(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ============ BANCO DE PREGUNTAS ============ */
+const BANCO = JSON.parse($('banco').textContent);
+const RAREZAS = [
+  { id: 'comun', nombre: 'Común', plural: 'Comunes', ico: '🟢', puntos: 100, dist: [80, 130], txt: '80-130 m', frases: ['Bateo corto, pero suma.', 'Esa la tenía medio estadio.', 'Segura. Demasiado segura.'] },
+  { id: 'rara', nombre: 'Rara', plural: 'Raras', ico: '🔵', puntos: 300, dist: [180, 260], txt: '180-260 m', frases: ['Fuera del campo.', 'Alguien va a buscarla al aparcamiento.', 'Buena vista.'] },
+  { id: 'epica', nombre: 'Épica', plural: 'Épicas', ico: '🟣', puntos: 600, dist: [350, 480], txt: '350-480 m', frases: ['A eso no llega casi nadie.', 'El lanzador ya ni mira.', 'La grada entera, de pie.'] },
+  { id: 'legendaria', nombre: 'Legendaria', plural: 'Legendarias', ico: '🟡', puntos: 1000, dist: [600, 850], txt: '600-850 m', frases: ['¿De dónde has sacado esa?', 'Esa pelota ya no vuelve.', 'De las que se cuentan luego.'] },
+  { id: 'imposible', nombre: '1 OF 1', plural: '1 of 1', ico: '🔴', puntos: 1500, dist: [1000, 1400], txt: '+1.000 m', frases: ['La única de esta pregunta, y es tuya.'] }
+];
+const rarezaDe = (id, i) => +BANCO[id - 1].niveles[i];
+const TOTALES = [0, 0, 0, 0, 0]; // respuestas de cada rareza en todo el juego
+for (const p of BANCO) for (let i = 0; i < p.niveles.length; i++) if (p.respuestas[i]) TOTALES[+p.niveles[i]]++;
+const planas = new Map();
+function respuestasDe(p) { // la posición identifica cada respuesta para siempre (fuente/indices.json); null = retirada
+  if (!planas.has(p.id)) planas.set(p.id, p.respuestas.map((r, i) => r && { respuesta: r[0], variantes: r.slice(1), nivel: +p.niveles[i] }));
+  return planas.get(p.id);
+}
+const pregunta = id => BANCO[id - 1];
+const CATEGORIAS = [...new Set(BANCO.map(p => p.categoria))];
+
+/* ============ VALIDACIÓN ============ */
+/*NORM*/
+/*ENTIENDE*/
+let entendedor = null;
+function entiende() { // se prepara con la página ya pintada, o al empezar la primera partida
+  if (!entendedor) {
+    const voc = new Set(); for (const p of BANCO) for (const r of p.respuestas) if (r) for (const t of r) for (const x of normalizar(t).split(' ')) voc.add(x);
+    entendedor = crearEntendedor($('sinonimos').textContent, voc);
+  }
+  return entendedor;
+}
+
+/* ============ PROGRESO (localStorage) ============ */
+const vacio = () => ({ puntos: 0, partidas: 0, mejorMision: 0, mejorPractica: 0, mejorTurno: 0, mejorBateo: null, distTotal: 0, homeRuns: 0, golpes: [0, 0, 0, 0, 0], col: {}, racha: 0, rachaMax: 0, ultimoDia: -1, diaria: null, historial: [], medallas: {}, recientes: [], perfil: { nombre: '', color: '#d5392c' }, sonido: true, volumen: .7, avisos: false, anuncios: null, categoria: '', semana: null, pelotas: 0, archivo: {} });
+let E = vacio();
+try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && typeof g === 'object') E = Object.assign(vacio(), g); } catch (e) { /* sin acceso a almacenamiento: se juega igual */ }
+if (E.reglas !== 2) { E = Object.assign(E, { reglas: 2, mejorMision: 0, mejorPractica: 0, mejorTurno: 0, historial: [], diaria: null, medallas: {} }); } // récords de cuando se podían dar varias respuestas
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) { /* modo privado */ } }
+
+// Respuestas descubiertas: un bit por posición. Lo nuevo va en hexadecimal con una «x» delante; lo antiguo estaba en base 36.
+const bits = id => { const v = E.col[id] || '0'; return v[0] === 'x' ? BigInt('0' + v) : BigInt(parseInt(v, 36)); };
+const tiene = (id, i) => (bits(id) >> BigInt(i) & 1n) === 1n;
+function descubrir(id, i) { if (tiene(id, i)) return false; E.col[id] = 'x' + (bits(id) | 1n << BigInt(i)).toString(16); return true; }
+function coleccion() {
+  const c = [0, 0, 0, 0, 0];
+  for (const id in E.col) { const b = bits(id).toString(2), p = BANCO[id - 1]; if (p) for (let i = 0; i < b.length; i++) if (b[b.length - 1 - i] === '1' && p.respuestas[i]) c[rarezaDe(id, i)]++; }
+  return c;
+}
+
+/* ============ MISIÓN DIARIA ============ */
+const diaHoy = (d = new Date()) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 864e5);
+const CICLO = Math.floor(BANCO.length / 3); // 116 días sin repetir pregunta
+const ciclos = new Map();
+function planCiclo(c) { // baraja con semilla y reparte tríos de categorías distintas
+  if (ciclos.has(c)) return ciclos.get(c);
+  const r = semilla(7919 * (c + 11)), porCat = CATEGORIAS.map(k => BANCO.filter(p => p.categoria === k).map(p => p.id));
+  for (const l of porCat) for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  const plan = [];
+  for (let d = 0; d < CICLO; d++) {
+    const trio = [], usadas = new Set();
+    while (trio.length < 3) { // más peso a las categorías con más preguntas pendientes: así nunca se agota el reparto
+      const libres = porCat.map((l, i) => [l.length, i]).filter(([n, i]) => n && !usadas.has(i));
+      const tot = libres.reduce((s, [n]) => s + n ** 1.6, 0); let x = r() * tot, el = libres[0][1];
+      for (const [n, i] of libres) { x -= n ** 1.6; if (x <= 0) { el = i; break; } }
+      usadas.add(el); trio.push(porCat[el].pop());
+    }
+    plan.push(trio);
+  }
+  ciclos.set(c, plan); return plan;
+}
+const misionDe = dia => planCiclo(Math.floor(dia / CICLO))[(dia % CICLO + CICLO) % CICLO];
+const rachaViva = () => E.ultimoDia >= diaHoy() - 1 ? E.racha : 0;
+function diariaHoy() {
+  const d = diaHoy();
+  if (!E.diaria || E.diaria.dia !== d) return null;
+  if (E.diaria.enCurso) { E.diaria.enCurso = false; E.diaria.turno++; if (E.diaria.turno >= 3) cerrarMision(); guardar(); } // se cerró la página a mitad de turno
+  return E.diaria;
+}
+
+/* ============ RETOS DE LA SEMANA ============ */
+const RETOS = [ // uno de cada grupo por semana: fácil, medio y difícil. «marca» cuenta cuánto suma un bateo
+  [{ id: 'aciertos', txt: 'Conecta 15 bateos', meta: 15, marca: () => 1 },
+   { id: 'misiones', txt: 'Completa 3 misiones diarias', meta: 3 },
+   { id: 'categorias', txt: 'Batea en 6 categorías distintas', meta: 6, marca: (b, s) => s.cats.includes(b.cat) ? 0 : (s.cats.push(b.cat), 1) }],
+  [{ id: 'raras', txt: 'Saca 8 pelotas del campo, de Rara para arriba', meta: 8, marca: b => b.n ? 1 : 0 },
+   { id: 'metros', txt: 'Suma 3.000 metros', meta: 3000, marca: b => b.dist },
+   { id: 'nuevas', txt: 'Descubre 20 respuestas nuevas', meta: 20, marca: b => b.nueva ? 1 : 0 },
+   { id: 'rapidas', txt: 'Batea 8 veces en menos de 8 segundos', meta: 8, marca: b => b.seg < 8 ? 1 : 0 }],
+  [{ id: 'epicas', txt: 'Consigue 4 respuestas Épicas o mejores', meta: 4, marca: b => b.n >= 2 ? 1 : 0 },
+   { id: 'legendaria', txt: 'Consigue una Legendaria o una 1 OF 1', meta: 1, marca: b => b.n >= 3 ? 1 : 0 },
+   { id: 'puntos', txt: 'Suma 6.000 puntos', meta: 6000, marca: b => b.puntos }]
+];
+const semanaDe = d => Math.floor((d + 3) / 7); // empieza en lunes
+function retosDe(s) { const r = semilla(4241 * (s + 5)); r(); return RETOS.map(g => g[Math.floor(r() * g.length)]); }
+function semana() { const n = semanaDe(diaHoy()); if (!E.semana || E.semana.n !== n) E.semana = { n, v: [0, 0, 0], cats: [] }; return E.semana; }
+function anotar(suma) { // suma(reto) devuelve cuánto avanza cada reto; devuelve los que se acaban de completar
+  const s = semana(), hechos = [];
+  retosDe(s.n).forEach((r, i) => { if (s.v[i] >= r.meta) return; s.v[i] = Math.min(r.meta, s.v[i] + (suma(r, s) || 0)); if (s.v[i] >= r.meta) { E.pelotas++; hechos.push(r.txt); } });
+  return hechos;
+}
+const retosHechos = () => { const s = semana(); return retosDe(s.n).filter((r, i) => s.v[i] >= r.meta).length; };
+function htmlSemana() {
+  const s = semana(), q = 7 - (diaHoy() + 3) % 7;
+  return `<p>Cada reto completado te da una pelota firmada. Tienes ${fmt(E.pelotas)}.</p>${retosDe(s.n).map((r, i) => `<div class="semanal${s.v[i] >= r.meta ? ' si' : ''}"><div><span>${r.txt}</span><span>${s.v[i] >= r.meta ? 'Hecho' : fmt(s.v[i]) + '/' + fmt(r.meta)}</span></div><div class="progreso" style="--c:var(--ambar)"><i style="width:${s.v[i] / r.meta * 100}%"></i></div></div>`).join('')}<p style="color:var(--apagado)">${q === 1 ? 'Hoy es el último día.' : `Quedan ${q} días.`} Cuenta todo lo que juegues.</p>`;
+}
+function htmlArchivo() {
+  const h = diaHoy(), pts = new Map(E.historial), dia = d => new Date(Date.UTC(2026, 0, 1 + d)).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return `<p>Estas misiones no cuentan para la racha ni para tu mejor misión.</p><div class="dias">${Array.from({ length: 30 }, (_, i) => h - 1 - i).map(d => { const p = pts.get(d) ?? E.archivo[d]; return `<button type="button" data-a="jugarArchivo" data-v="${d}">${dia(d)}${p === undefined ? '<b>Jugar</b>' : `<span>${fmt(p)} puntos</span>`}</button>`; }).join('')}</div>`;
+}
+
+/* ============ SONIDO (Web Audio) ============ */
+/*SONIDO*/
+const Son = crearSonido(() => E.sonido, () => E.volumen);
+
+/* ============ LETRAS DE BOMBILLAS ============ */
+const GLIFOS = { A: 'e11111f111111', B: '1e11111e11111e', C: '0e11101010110e', D: '1e11111111111e', E: '1f10101e10101f', F: '1f10101e101010', G: '0e11101711110e', H: '1111111f111111', I: '0e04040404040e', J: '0702020202120c', K: '11121418141211', L: '1010101010101f', M: '111b1515111111', N: '11191513111111', O: '0e11111111110e', P: '1e11111e101010', Q: '0e11111115120d', R: '1e11111e141211', S: '0f10100e01011e', T: '1f040404040404', U: '1111111111110e', V: '11111111110a04', W: '111111151 51b11', X: '11110a040a1111', Y: '11110a04040404', Z: '1f01020408101f', 0: '0e11131519110e', 1: '040c040404040e', 2: '0e11010204081f', 3: '1f02040201110e', 4: '02060a121f0202', 5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c', '.': '00000000000c0c', '-': '0000001f000000', ' ': '00000000000000' };
+GLIFOS.A = '0e11111f111111'; GLIFOS.W = '11111115151b11';
+function bombillas(cv, lineas, { color = '#ffb938', fondo = 'rgba(255,255,255,.07)', cols = 0, cuadro = 0 } = {}) {
+  lineas = [].concat(lineas).map(String);
+  const ancho = Math.max(cols, ...lineas.map(l => l.length * 6 - 1)), alto = lineas.length * 9 - 2, u = 10;
+  if (cv.width !== (ancho + 1) * u || cv.height !== (alto + 1) * u) { cv.width = (ancho + 1) * u; cv.height = (alto + 1) * u; }
+  const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
+  const on = new Set();
+  lineas.forEach((l, n) => { const x0 = Math.floor((ancho - (l.length * 6 - 1)) / 2); [...l].forEach((c, i) => { const h = GLIFOS[c] || GLIFOS[' ']; for (let f = 0; f < 7; f++) { const v = parseInt(h.substr(f * 2, 2), 16); for (let b = 0; b < 5; b++) if (v >> (4 - b) & 1) on.add((n * 9 + f) * 1000 + x0 + i * 6 + b); } }); });
+  for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) {
+    const si = on.has(y * 1000 + x); if (!si && !fondo) continue;
+    g.beginPath(); g.arc((x + 1) * u, (y + 1) * u, si ? 4.3 : 2.6, 0, 7);
+    g.fillStyle = si ? color : fondo; g.fill();
+    if (si) { g.beginPath(); g.arc((x + 1) * u - 1, (y + 1) * u - 1.2, 1.5, 0, 7); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill(); }
+  }
+}
+
+/* ============ ESTADIO 3D (fuente/escena) ============ */
+const Estadio = (() => {
+  try { return EscenaHRD.crearEstadio({ canvas: $('campo'), enJuego: () => !$('juego').hidden, perfil: () => E.perfil, Son, bombillas, calma }); }
+  catch (e) { // sin WebGL se juega igual, sin escena
+    let f = null, r; const acaba = () => { clearTimeout(r); const x = f; f = null; if (x) x(); };
+    return { medir() {}, rotulo() {}, arranca() {}, limpia() { clearTimeout(r); f = null; Son.para(); }, saltar: acaba, batear(n, dist, ev) { Son.bate(n); ev.metros(dist); ev.cae(); f = ev.fin; r = setTimeout(acaba, 2600); } };
+  }
+})();
+
+/* ============ PARTIDA ============ */
+let J = null; // partida en curso
+const LEER = 3; // segundos para leer la pregunta antes de que corra el reloj
+const SECC = ['portada', 'juego', 'resultado'];
+function ver(id) {
+  SECC.forEach(s => $(s).hidden = s !== id); $('barra').hidden = id === 'juego'; $('cookies').hidden = id !== 'portada' || E.anuncios !== null;
+  document.body.style.overflow = id === 'juego' ? 'hidden' : '';
+  scrollTo(0, 0); ajustar(); if (id === 'portada') portada(); else pintarRacha(); if (id !== 'juego') Son.ambiente(false);
+}
+function ajustar() { // el juego ocupa solo la zona visible: el teclado del móvil nunca tapa reloj ni campo
+  const vv = window.visualViewport;
+  document.documentElement.style.setProperty('--alto', (vv ? vv.height : innerHeight) + 'px');
+  if (!$('juego').hidden) { const y = vv ? vv.offsetTop : 0; $('juego').style.transform = `translateY(${y}px)`; $('campo').style.transform = `translateY(${y}px)`; } else $('campo').style.transform = '';
+  Estadio.medir();
+}
+const mision = () => J.modo === 'diaria' ? E.diaria : J.modo === 'archivo' ? J.M : null; // null en práctica
+function empezarDiaria() {
+  const hecho = diariaHoy();
+  if (hecho && hecho.turno >= 3) { J = { modo: 'diaria' }; return finMision(false); }
+  if (!hecho) { E.diaria = { dia: diaHoy(), ids: misionDe(diaHoy()), turno: 0, turnos: [], enCurso: false }; guardar(); }
+  J = { modo: 'diaria' }; preparar(E.diaria.ids[E.diaria.turno]);
+}
+function empezarArchivo(dia) {
+  if (dia !== undefined) J = { modo: 'archivo', M: { dia, ids: misionDe(dia), turno: 0, turnos: [] } };
+  J = { modo: 'archivo', M: J.M }; preparar(J.M.ids[J.M.turno]);
+}
+function empezarPractica() {
+  let l = BANCO.filter(p => !E.categoria || p.categoria === E.categoria).map(p => p.id);
+  const evita = new Set(E.recientes.slice(-Math.min(60, l.length - 1))); // nunca la misma dos veces seguidas
+  const hoy = E.diaria && E.diaria.dia === diaHoy() && E.diaria.turno >= 3 ? [] : misionDe(diaHoy()); // no destripar la misión pendiente
+  const libres = l.filter(i => !evita.has(i) && !hoy.includes(i)); if (libres.length) l = libres;
+  J = { modo: 'practica' }; preparar(l[Math.floor(Math.random() * l.length)]);
+}
+function preparar(id) {
+  const p = pregunta(id), M = mision();
+  Object.assign(J, { id, p, ind: entiende().crearIndice(p, respuestasDe(p)), halladas: [], nuevas: 0, puntos: 0, dist: 0, max: null, dicho: '', retos: [], activo: false }); Estadio.limpia();
+  ver('juego'); document.body.classList.remove('urge', 'lee');
+  $('tarjeta').hidden = $('forma').hidden = $('hueco').hidden = $('aviso').hidden = true; $('vuelo').hidden = true; $('juego').classList.remove('bateando'); $('salida').hidden = false;
+  $('turnos').innerHTML = M ? [0, 1, 2].map(i => { const t = M.turnos[i]; return i < M.turno ? `<i class="hecho" style="--c:${t && t.r.length ? `var(--${RAREZAS[rarezaDe(t.id, t.r[0])].id})` : 'rgba(246,238,218,.3)'}"></i>` : `<i${i === M.turno ? ' class="ya"' : ''}></i>`; }).join('') : '';
+  const cab = M ? `Pregunta ${M.turno + 1} de 3` : 'Práctica';
+  $('salidaT').textContent = p.categoria; $('salidaP').textContent = cab; $('turno').textContent = `${cab}, ${p.categoria}`; $('pregunta').textContent = '';
+  aviso(''); $('golpe').className = ''; $('caja').value = '';
+  pintarReloj(LEER, 1); Estadio.rotulo(M ? 'TURNO ' + (M.turno + 1) : 'AL BATE', M ? fmt(M.turnos.reduce((s, t) => s + (t ? t.puntos : 0), 0)) : '');
+  $('alBate').focus({ preventScroll: true });
+}
+let relojVisto = -1;
+function pintarReloj(s, f) { $('aroT').style.strokeDashoffset = 100 * (1 - f); if (s === relojVisto) return; relojVisto = s; $('reloj').textContent = s; $('relojTexto').textContent = s === SEGUNDOS || s === 10 || s === 5 ? s + ' segundos' : ''; }
+function alBate() {
+  if (!J || J.activo) return;
+  Son.abre(); Son.inicio(); Son.ambiente(true);
+  $('salida').hidden = true; $('tarjeta').hidden = $('forma').hidden = $('hueco').hidden = $('aviso').hidden = false;
+  const T = $('tarjeta'); T.classList.remove('entra'); void T.offsetWidth; T.classList.add('entra');
+  $('pregunta').textContent = J.p.pregunta; $('caja').focus({ preventScroll: true }); // dentro del clic, para que iOS abra el teclado
+  J.activo = true; J.fin = Date.now() + (LEER + SEGUNDOS) * 1000; const M = mision();
+  if (M) { M.enCurso = true; M.turnos[M.turno] = { id: J.id, r: [], puntos: 0 }; }
+  else { E.recientes.push(J.id); if (E.recientes.length > 80) E.recientes.shift(); }
+  guardar(); ajustar(); tictac();
+}
+function tictac() {
+  if (!J || !J.activo) return;
+  const q = (J.fin - Date.now()) / 1000, lee = q > SEGUNDOS, s = Math.ceil(Math.max(0, lee ? q - SEGUNDOS : q));
+  if (!lee && s !== relojVisto && s <= 5 && s > 0) Son.tic();
+  pintarReloj(s, lee ? lim((q - SEGUNDOS) / LEER, 0, 1) : lim(q / SEGUNDOS, 0, 1));
+  document.body.classList.toggle('lee', lee); document.body.classList.toggle('urge', !lee && s <= 5);
+  if (!$('aviso').classList.contains('mal')) aviso(lee ? `El reloj empieza en ${s}` : '');
+  if (q <= 0) return finTurno();
+}
+setInterval(tictac, 100);
+function aviso(t, mal) { const a = $('aviso'); if (a.textContent !== t) a.textContent = t; a.classList.toggle('mal', !!mal); if (mal) { $('forma').classList.remove('falla'); void $('forma').offsetWidth; $('forma').classList.add('falla'); Son.mal(); } }
+function responder(txt) {
+  if (!J || !J.activo || !normalizar(txt)) return;
+  const i = entiende().buscar(J.ind, txt);
+  if (i < 0) { $('caja').select(); return aviso(`«${txt.trim()}» no está en la lista. Prueba otra`, true); } // el texto se queda seleccionado: escribir encima lo sustituye
+  const r = respuestasDe(J.p)[i], n = r.nivel, R = RAREZAS[n], dist = Math.round(azar(...R.dist)), este = J, M = mision();
+  J.halladas.push({ i, dist }); J.puntos = R.puntos; J.dist = dist; J.max = { dist, resp: r.respuesta, id: J.id };
+  if (raiz(txt) !== raiz(r.respuesta)) J.dicho = txt.trim();
+  if (descubrir(J.id, i)) J.nuevas++;
+  E.puntos += R.puntos; E.distTotal += dist; E.golpes[n]++; if (n) E.homeRuns++; // a partir de Rara, la bola sale del campo
+  if (!E.mejorBateo || dist > E.mejorBateo.dist) E.mejorBateo = J.max;
+  if (M) { const t = M.turnos[M.turno]; t.r.push(i); t.puntos = J.puntos; t.dist = J.dist; t.max = J.max; }
+  const b = { n, dist, puntos: R.puntos, nueva: J.nuevas > 0, cat: J.p.categoria, seg: Math.max(0, SEGUNDOS - (J.fin - Date.now()) / 1000) };
+  J.retos = anotar((x, s) => x.marca && x.marca(b, s));
+  liquidar(); // el turno queda guardado antes de la animación, aunque se cierre la página
+  $('caja').blur(); $('juego').classList.add('bateando'); $('vuelo').hidden = false; $('metros').textContent = ''; Estadio.rotulo('AL BATE', R.id.toUpperCase());
+  const G = $('golpe'); G.className = ''; G.style.setProperty('--c', `var(--${R.id})`); G.innerHTML = ''; $('saltar').focus({ preventScroll: true });
+  Estadio.batear(n, dist, {
+    metros: m => { $('metros').textContent = fmt(m) + ' m'; },
+    cae: () => { if (J !== este) return; if (n === 4) { $('lunarT').textContent = r.respuesta; $('lunar').classList.add('ver'); } else { G.innerHTML = `<b>${R.nombre}</b><span>${esc(r.respuesta)}</span>`; G.className = 'sale'; } },
+    fin: () => { $('lunar').classList.remove('ver'); if (J === este) pantallaTurno(); }
+  });
+}
+function liquidar() {
+  J.activo = false; document.body.classList.remove('urge', 'lee'); const M = mision();
+  E.mejorTurno = Math.max(E.mejorTurno, J.puntos);
+  if (M) { M.enCurso = false; M.turno++; if (M.turno >= 3) J.modo === 'diaria' ? cerrarMision() : cerrarArchivo(M); } else { E.partidas++; E.mejorPractica = Math.max(E.mejorPractica, J.puntos); }
+  J.medallas = revisarMedallas(); guardar();
+}
+function finTurno() { // se acabó el tiempo sin ninguna respuesta válida
+  const este = J; liquidar(); Son.fin(); $('caja').blur(); $('forma').hidden = true; aviso('Se acabó el tiempo');
+  setTimeout(() => { if (J === este) pantallaTurno(); }, 1100);
+}
+const sumaDe = M => M.turnos.reduce((s, t) => s + (t ? t.puntos : 0), 0);
+function cerrarArchivo(M) { M.puntos = sumaDe(M); E.archivo[M.dia] = Math.max(E.archivo[M.dia] || 0, M.puntos); E.partidas++; for (const d in E.archivo) if (d < diaHoy() - 40) delete E.archivo[d]; }
+function cerrarMision() {
+  const d = E.diaria; if (d.cerrada) return; d.cerrada = true;
+  d.puntos = sumaDe(d); d.record = d.puntos > E.mejorMision;
+  E.partidas++; E.mejorMision = Math.max(E.mejorMision, d.puntos);
+  E.racha = E.ultimoDia === d.dia - 1 ? E.racha + 1 : 1; E.ultimoDia = d.dia; E.rachaMax = Math.max(E.rachaMax, E.racha);
+  E.historial.push([d.dia, d.puntos]); if (E.historial.length > 60) E.historial.shift();
+  const h = anotar(x => x.id === 'misiones' ? 1 : 0); if (J && J.retos) J.retos.push(...h);
+}
+function cuentas(M) { const c = [0, 0, 0, 0, 0]; M.turnos.forEach(t => { if (t) t.r.forEach(i => c[rarezaDe(t.id, i)]++); }); return c; }
+function htmlRespuestas(id, hechas) {
+  const l = respuestasDe(pregunta(id)), s = new Set(hechas);
+  return `<p>${esc(pregunta(id).pregunta)}</p><div class="resp">${RAREZAS.map((R, n) => { const g = l.map((r, i) => [r, i]).filter(([r]) => r && r.nivel === n); return `<h3 style="--c:var(--${R.id})">${R.plural} <small>${n < 4 ? g.length : ''}</small></h3><div class="lista" style="--c:var(--${R.id})">${g.map(([r, i]) => { const pista = n > 2 && !tiene(id, i); return `<span${s.has(i) ? ' class="si"' : pista ? ' class="pista"' : ''}>${esc(pista ? r.respuesta[0] + '… (' + r.respuesta.replace(/[^\p{L}\d]/gu, '').length + ' letras)' : r.respuesta)}</span>`; }).join('')}</div>`; }).reverse().join('')}<p style="margin-top:18px;color:var(--apagado);font-size:16px">De las legendarias y la 1 OF 1 que aún no has descubierto solo sale una pista.</p></div>`;
+}
+const htmlPremios = () => (J.medallas && J.medallas.length ? `<div class="nuevas">${J.medallas.length > 1 ? 'Medallas nuevas' : 'Medalla nueva'}: ${J.medallas.map(m => m[1]).join(', ')}</div>` : '') + (J.retos || []).map(r => `<div class="nuevas">Reto completado: ${r}. Ganas una pelota firmada</div>`).join('');
+const HITOS = [[105, 'un campo de fútbol'], [173, 'la altura de la Sagrada Familia'], [269, 'el Titanic de punta a punta'], [330, 'la altura de la torre Eiffel'], [828, 'la altura del Burj Khalifa'], [1280, 'el vano del Golden Gate']];
+function htmlRegla(d) { // la distancia sobre una regla, con la última referencia superada
+  const p = HITOS.filter(h => h[0] <= d).pop(), sig = HITOS.find(h => h[0] > d), tope = sig ? sig[0] : d, x = v => v / tope * 100;
+  return `<div class="regla"><i style="width:${x(d)}%"></i>${sig ? `<b style="left:calc(${x(sig[0])}% - 2px)"></b><span class="fin" style="left:100%">${sig[1][0].toUpperCase() + sig[1].slice(1)}, ${fmt(sig[0])} m</span>` : `<b style="left:${x(p[0])}%"></b><span class="fin" style="left:100%">Más que ${p[1]}, ${fmt(p[0])} m</span>`}</div>`;
+}
+let sumando = 0;
+function contar(v) { // el total sube solo
+  const e = $('suma'), t0 = performance.now(); cancelAnimationFrame(sumando); if (calma.matches || !v) { e.textContent = fmt(v); return; }
+  const paso = t => { const f = lim((t - t0) / 1200, 0, 1); e.textContent = fmt(v * (1 - (1 - f) ** 3)); if (f < 1) sumando = requestAnimationFrame(paso); }; paso(t0);
+}
+function pantallaTurno() {
+  const M = mision(), h = J.halladas[0], R = h && RAREZAS[rarezaDe(J.id, h.i)], acaba = M && M.turno >= 3, sig = J.modo === 'diaria' ? 'diaria' : 'sigueArchivo';
+  ver('resultado'); $('resultado').style.setProperty('--c', R ? `var(--${R.id})` : 'var(--crema)');
+  $('resultado').innerHTML = `<h2>${R ? R.nombre : 'Sin batear'}</h2>${h ? `<p class="resp1">${esc(J.max.resp)}</p>${J.dicho ? `<div class="equivale">Has escrito «${esc(J.dicho)}»</div>` : ''}<p class="datosR">+${fmt(J.puntos)} puntos, ${fmt(J.dist)} metros</p><p class="fraseR">${R.frases[J.dist % R.frases.length]}${J.nuevas ? ' Nueva en tu colección.' : ''}</p>${htmlRegla(J.dist)}` : `<p class="fraseR">Se fue el tiempo. ${esc(J.p.pregunta)}: había ${fmt(respuestasDe(J.p).filter(Boolean).length)} respuestas posibles.</p>`}${htmlPremios()}
+  <div class="fila"><button class="boton rojo" data-a="${M ? acaba ? 'verMision' : sig : 'practica'}">${M ? acaba ? 'Ver el total' : 'Siguiente pregunta' : 'Otra pregunta'}</button><div class="par"><button class="boton verde" data-a="respuestas">Ver respuestas</button><button class="boton verde" data-a="${M ? 'inicio' : 'compartir'}">${M ? 'Inicio' : 'Compartir'}</button></div></div>`;
+  const c = [0, 0, 0, 0, 0]; if (h) c[rarezaDe(J.id, h.i)]++; J.compartir = [J.puntos, c, 'Práctica: ' + J.p.pregunta]; Estadio.rotulo(R ? R.id.toUpperCase() : 'STRIKE', h ? '+' + J.puntos : '');
+  $('resultado').querySelector('.rojo').focus({ preventScroll: true });
+}
+function finMision(recien) {
+  const M = mision(), D = J.modo === 'diaria', pts = sumaDe(M), racha = rachaViva();
+  J.compartir = [pts, cuentas(M), 'Misión del ' + fechaDia(M.dia)];
+  ver('resultado'); $('resultado').style.setProperty('--c', 'var(--crema)');
+  $('resultado').innerHTML = `<div id="suma" role="img" aria-label="${fmt(pts)} puntos"></div><p class="resp1">${D && M.record ? 'Tu mejor misión' : 'Misión completada'}</p><p class="fraseR">${D ? `${racha > 1 ? `Racha de ${racha} días. ` : ''}La próxima sale en <span class="falta">${faltaTexto()}</span>` : 'Misión del ' + fechaDia(M.dia)}</p>
+  <div class="jugadas">${M.ids.map((id, i) => { const t = M.turnos[i], r = t && t.r.length ? t.r[0] : -1; return `<button type="button" data-a="verTurno" data-v="${i}"><i class="punto" style="--c:${r < 0 ? 'rgba(246,238,218,.3)' : `var(--${RAREZAS[rarezaDe(id, r)].id})`}"></i><span><b>${r < 0 ? 'Sin batear' : esc((respuestasDe(pregunta(id))[r] || t.max || { respuesta: '' }).respuesta || t.max.resp)}</b><small>${esc(pregunta(id).pregunta)}</small></span><b>${fmt(t ? t.puntos : 0)}</b></button>`; }).join('')}</div>
+  <div class="fila"><button class="boton rojo" data-a="compartir">Compartir resultado</button><div class="par"><button class="boton verde" data-a="${D ? 'elegir' : 'archivo'}">${D ? 'Seguir en práctica' : 'Otra misión'}</button><button class="boton verde" data-a="inicio">Inicio</button></div></div>`;
+  contar(pts); Estadio.rotulo('TOTAL', fmt(pts)); if (recien && pts) Son.inicio();
+}
+
+const fechaDia = d => { const x = new Date(Date.UTC(2026, 0, 1 + d)); return `${x.getUTCDate()}/${x.getUTCMonth() + 1}/${x.getUTCFullYear()}`; };
+function faltaTexto() { const a = new Date(), m = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1), s = Math.floor((m - a) / 1000), z = n => String(n).padStart(2, '0'); return `${z(Math.floor(s / 3600))}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}`; }
+let diaVisto = diaHoy();
+function cuentaAtras() {
+  document.querySelectorAll('.falta').forEach(e => e.textContent = faltaTexto());
+  if (diaHoy() !== diaVisto) { diaVisto = diaHoy(); if (!$('portada').hidden && !$('barra').hidden) portada(); if (E.avisos && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('⚾ Home Run Diario', { body: 'Ya está aquí la misión de hoy. ¡Al bate!' }); } catch (e) { /* Android exige service worker */ } } }
+}
+setInterval(cuentaAtras, 1000);
+
+/* ============ MEDALLAS ============ */
+const MEDALLAS = [
+  ['⚾', 'Primer bateo', 'Acierta una respuesta', () => E.puntos > 0], ['🔵', 'Fuera del campo', 'Consigue una Rara', () => E.golpes[1]], ['🟣', 'Fuegos artificiales', 'Consigue una Épica', () => E.golpes[2]], ['🟡', 'Entre las nubes', 'Consigue una Legendaria', () => E.golpes[3]], ['🌕', 'Hasta la Luna', 'Consigue una 1 OF 1', () => E.golpes[4]],
+  ['🥉', 'Buen ojo', '10 home runs', () => E.homeRuns >= 10], ['🥈', 'Cañonero', '50 home runs', () => E.homeRuns >= 50], ['🥇', 'Leyenda del bate', '200 home runs', () => E.homeRuns >= 200],
+  ['💰', 'Mil limpios', '1.000 puntos en una misión', () => E.mejorMision >= 1000], ['🏆', 'Estrella', '2.000 puntos en una misión', () => E.mejorMision >= 2000], ['🎯', 'Gran misión', '3.000 puntos en una misión', () => E.mejorMision >= 3000],
+  ['🔥', 'En racha', '3 días seguidos', () => E.rachaMax >= 3], ['📅', 'Semana perfecta', '7 días seguidos', () => E.rachaMax >= 7], ['🗓️', 'Temporada regular', '30 días seguidos', () => E.rachaMax >= 30],
+  ['🏃', 'Maratón', '42 km de distancia acumulada', () => E.distTotal >= 42000], ['🎮', 'Veterano', '50 partidas', () => E.partidas >= 50], ['💯', 'Coleccionista', '100 respuestas descubiertas', () => coleccion().reduce((a, b) => a + b) >= 100], ['🗃️', 'Archivista', '1.000 respuestas descubiertas', () => coleccion().reduce((a, b) => a + b) >= 1000]
+];
+function revisarMedallas() { const n = []; MEDALLAS.forEach(m => { if (!E.medallas[m[1]] && m[3]()) { E.medallas[m[1]] = diaHoy(); n.push(m); } }); return n; }
+const RANGOS = [[0, 'Recogepelotas'], [500, 'Novato'], [2500, 'Bateador suplente'], [8000, 'Titular'], [20000, 'Cuarto bate'], [50000, 'Estrella'], [120000, 'Salón de la Fama']];
+
+/* ============ COMPARTIR ============ */
+const enlace = extra => /^https?:/.test(location.protocol) ? location.origin + location.pathname + (extra || '') : '';
+async function compartir(texto) {
+  try { if (navigator.share) { await navigator.share({ text: texto }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(texto); chivar('Copiado. Pégalo donde quieras'); }
+  catch (e) { abrir('Copia el texto', `<textarea readonly rows="8" style="width:100%;background:#06140f;color:inherit;font:inherit;padding:10px">${esc(texto)}</textarea>`); $('ventC').firstChild.select(); }
+}
+function textoResultado([p, c, t]) { return `⚾ HOME RUN DIARIO\n${t}\n\n🏆 ${fmt(p)} puntos.\n${RAREZAS.map((r, i) => `${r.ico} x${c[i]}`).join(' | ')}\n\n¿Puedes superar mi récord?\n${enlace('?reto=' + p)}`.trim(); }
+let chivT; function chivar(t) { const c = $('chivato'); c.textContent = t; c.hidden = false; clearTimeout(chivT); chivT = setTimeout(() => c.hidden = true, 2600); }
+
+/* ============ PORTADA ============ */
+const ICO_SON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>', ICO_ON = ICO_SON + '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>', ICO_OFF = ICO_SON + '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function pintarRacha() { const r = rachaViva(); $('racha').textContent = r ? `Racha de ${r} ${r === 1 ? 'día' : 'días'}` : E.perfil.nombre || ''; }
+function portada() {
+  const d = diariaHoy(), n = d ? d.turno : 0, hecho = n >= 3;
+  $('bDiaria').innerHTML = hecho ? `Misión hecha: ${fmt(sumaDe(d))} puntos<small>La próxima sale en <span class="falta">${faltaTexto()}</span></small>` : n ? `Seguir la misión<small>Te queda${n === 2 ? ' 1 pregunta' : 'n ' + (3 - n) + ' preguntas'}</small>` : 'Jugar la misión de hoy<small>Busca la respuesta que nadie más diría</small>';
+  $('tSemana').textContent = retosHechos() + ' de 3';
+  pintarRacha();
+  $('bSonido').innerHTML = E.sonido ? ICO_ON : ICO_OFF; $('bSonido').setAttribute('aria-label', E.sonido ? 'Silenciar' : 'Activar sonido');
+  Estadio.rotulo(hecho ? 'HECHO' : 'MISION', 'DE HOY');
+}
+
+/* ============ VENTANAS ============ */
+const dlg = $('ventana');
+function abrir(t, html, listo) { $('ventT').textContent = t; $('ventC').innerHTML = html; if (listo) listo($('ventC')); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+const faq = [
+  ['¿Cuántas respuestas puedo dar?', 'Una por pregunta: la primera que esté en la lista es tu bateo y cierra el turno. Si escribes algo que no está, no pierdes nada y puedes probar otra mientras quede tiempo.'],
+  ['¿Me conviene contestar lo primero que se me ocurra?', 'Depende. Lo evidente asegura 100 puntos, pero una respuesta rara vale hasta 1.500. Tienes 25 segundos para pensártelo.'],
+  ['¿Por qué no acepta una respuesta que es correcta?', 'Cada pregunta tiene su propia lista, casi siempre con más de 200 respuestas. En temas muy amplios, como las películas, todavía hay respuestas ciertas que se quedan fuera.'],
+  ['¿Tengo que poner tildes o mayúsculas?', 'No. Tampoco artículos. Se aceptan singulares, plurales, erratas y otras formas de decir lo mismo: si la respuesta es Natación, también vale nadar.'],
+  ['¿La misión es igual para todos?', 'Sí. Depende solo de la fecha, así que puedes comparar tu puntuación con la de tus amigos. Cambia a medianoche, según la hora de tu dispositivo.'],
+  ['¿Puedo repetir la misión diaria?', 'No. Cada turno empezado cuenta, aunque cierres la página. Para jugar más tienes el modo práctica.'],
+  ['¿Qué son las pelotas firmadas?', 'El premio de los retos de la semana. Cada lunes salen tres retos nuevos y cada uno que completes te da una.'],
+  ['¿Puedo jugar las misiones que me perdí?', 'Sí, las de los últimos 30 días están en el archivo. Suman puntos y respuestas a tu colección, pero no cuentan para la racha ni para tu mejor misión.'],
+  ['¿Cómo se mantiene la racha?', 'Completa la misión cada día. Si te saltas uno, vuelve a empezar.'],
+  ['¿Dónde se guarda mi progreso?', 'Solo en este navegador. Si borras sus datos o cambias de dispositivo, empiezas de cero.']
+];
+const tablaRarezas = () => RAREZAS.map((r, k) => `<tr><td><i class="punto" style="--c:var(--${r.id})"></i>${r.nombre}</td><td>${fmt(TOTALES[k])}</td><td>${fmt(r.puntos)}</td><td>${r.txt}</td></tr>`).join('');
+const PANT = {
+  menu: ['Menú', () => `<ul class="menu">${[['inicio', 'Inicio'], ['diaria', 'Misión diaria'], ['practica', 'Modo práctica'], ['semana', 'Retos de la semana'], ['archivo', 'Misiones anteriores'], ['estadisticas', 'Estadísticas'], ['records', 'Récords'], ['perfil', 'Perfil'], ['como', 'Cómo se juega'], ['faq', 'Preguntas frecuentes'], ['invitar', 'Invitar a un amigo'], ['sonido', 'Sonido'], ['avisos', 'Avisos'], ['privacidad', 'Privacidad'], ['cookies', 'Cookies']].map(([a, t]) => `<li><button type="button" data-a="${a}">${t}</button></li>`).join('')}</ul>`],
+  semana: ['Retos de la semana', () => htmlSemana()],
+  archivo: ['Misiones anteriores', () => htmlArchivo()],
+  respuestas: ['Respuestas', () => htmlRespuestas(J.id, J.halladas.map(x => x.i))],
+  elegir: ['Modo práctica', () => `<label class="campoF"><span>Categoría</span><select id="selCat"><option value="">Todas (350 preguntas)</option>${CATEGORIAS.map(c => `<option${E.categoria === c ? ' selected' : ''}>${c}</option>`).join('')}</select></label><button class="boton rojo" data-a="jugarPractica">Empezar</button>`, c => c.querySelector('#selCat').onchange = e => { E.categoria = e.target.value.startsWith('Todas') ? '' : e.target.value; guardar(); }],
+  estadisticas: ['Estadísticas', () => { const c = coleccion(); return `<dl class="pares"><dt>Puntos acumulados</dt><dd>${fmt(E.puntos)}</dd><dt>Partidas jugadas</dt><dd>${fmt(E.partidas)}</dd><dt>Home runs</dt><dd>${fmt(E.homeRuns)}</dd><dt>Distancia acumulada</dt><dd>${E.distTotal < 1000 ? E.distTotal + ' m' : (E.distTotal / 1000).toFixed(1).replace('.', ',') + ' km'}</dd><dt>Pelotas firmadas</dt><dd>${fmt(E.pelotas)}</dd><dt>Racha actual</dt><dd>${rachaViva()} ${rachaViva() === 1 ? 'día' : 'días'}</dd></dl><p style="margin-top:8px;font-size:14px;color:var(--apagado)">Cuenta como home run todo bateo de rareza Rara o superior.</p><h3>Respuestas descubiertas</h3>${RAREZAS.map((r, i) => `<div>${r.plural}: <b>${fmt(c[i])}</b> de ${fmt(TOTALES[i])}</div><div class="progreso" style="--c:var(--${r.id})"><i style="width:${c[i] / TOTALES[i] * 100}%"></i></div>`).join('')}<h3>Medallas (${Object.keys(E.medallas).length} de ${MEDALLAS.length})</h3><div class="medallas">${MEDALLAS.map(m => `<div class="medalla${E.medallas[m[1]] !== undefined ? ' si' : ''}"><div class="m">${m[0]}</div><b>${m[1]}</b>${m[2]}</div>`).join('')}</div>`; }],
+  records: ['Récords', () => { const h = E.historial.slice(-14), mx = Math.max(1, ...h.map(x => x[1])), b = E.mejorBateo; return `<dl class="pares"><dt>Mejor misión diaria</dt><dd>${fmt(E.mejorMision)}</dd><dt>Mejor bateo en práctica</dt><dd>${fmt(E.mejorPractica)}</dd><dt>Distancia máxima</dt><dd>${b ? fmt(b.dist) + ' m' : '-'}</dd><dt>Mejor bateo</dt><dd>${b ? esc(b.resp) : '-'}</dd><dt>Racha más larga</dt><dd>${E.rachaMax} ${E.rachaMax === 1 ? 'día' : 'días'}</dd></dl><h3>Tus últimas misiones</h3>${h.length ? `<div class="barras" role="img" aria-label="${h.map(x => fechaDia(x[0]) + ': ' + fmt(x[1])).join('; ')}">${h.map(x => `<i style="height:${x[1] / mx * 100}%" title="${fechaDia(x[0])}: ${fmt(x[1])}"></i>`).join('')}</div>` : '<p>Aquí verás tus puntuaciones cuando completes la primera misión.</p>'}`; }],
+  perfil: ['Perfil', () => { const i = RANGOS.filter(r => E.puntos >= r[0]).length, s = RANGOS[i]; return `<p>Rango: <b>${RANGOS[i - 1][1]}</b>${s ? `. Te faltan ${fmt(s[0] - E.puntos)} puntos para ${s[1]}.` : '. No se puede llegar más alto.'}</p><label class="campoF"><span>Nombre</span><input type="text" id="pNom" maxlength="18" autocomplete="off" value="${esc(E.perfil.nombre)}"></label><div class="campoF"><span>Color de tu equipo</span><div class="colores">${[['#d5392c', 'Rojo'], ['#2667c9', 'Azul'], ['#e28a12', 'Naranja'], ['#7a3fc4', 'Morado'], ['#1c8a6b', 'Verde'], ['#20262e', 'Negro']].map(([c, n]) => `<button type="button" data-color="${c}" aria-label="${n}" aria-pressed="${E.perfil.color === c}" style="background:${c}"></button>`).join('')}</div></div><button class="enlace" data-a="borrar">Borrar todo mi progreso</button>`; }, c => { c.querySelector('#pNom').oninput = e => { E.perfil.nombre = e.target.value.trim(); guardar(); portada(); }; c.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { E.perfil.color = b.dataset.color; guardar(); c.querySelectorAll('[data-color]').forEach(x => x.setAttribute('aria-pressed', x === b)); }); }],
+  borrar: ['¿Borrar todo?', () => `<p>Se perderán tus puntos, récords, medallas, racha y respuestas descubiertas. No se puede deshacer.</p><div class="fila"><button class="boton rojo" data-a="borrarSi">Borrar mi progreso</button><button class="boton verde" data-a="perfil">Cancelar</button></div>`],
+  como: ['Cómo se juega', () => `<p>Pulsa <b>¡AL BATE!</b> y aparecerá una pregunta. Tienes 3 segundos para leerla y 25 para escribir una respuesta. La primera que esté en la lista es tu único bateo.</p><table class="tablaR"><thead><tr><th>Rareza</th><th>En el juego</th><th>Puntos</th><th>Distancia</th></tr></thead><tbody>${tablaRarezas()}</tbody></table><p>Fallar no penaliza: puedes probar otra mientras quede tiempo. Antes de batear lo evidente, piensa qué respuesta no escribiría nadie más.</p><p>Cuanto más rara sea, más lejos vuela la pelota y más fuego lleva. Puedes saltarte la animación con el botón Saltar.</p><button class="boton rojo" data-a="practica">Probar en modo práctica</button>`],
+  faq: ['Preguntas frecuentes', () => faq.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('')],
+  invitar: ['Invitar a un amigo', () => `<p>Mándale un reto con tu mejor misión${E.mejorMision ? ': ' + fmt(E.mejorMision) + ' puntos' : ''}. La misión de cada día tiene las mismas preguntas para todos.</p><button class="boton rojo" data-a="enviarReto">Enviar reto</button>`],
+  sonido: ['Sonido', () => `<label class="check"><input type="checkbox" id="sOn"${E.sonido ? ' checked' : ''}><span>Efectos de sonido</span></label><label class="campoF" style="margin-top:16px"><span>Volumen</span><input type="range" id="sVol" min="0" max="1" step="0.05" value="${E.volumen}"></label><button class="boton verde" id="sPrueba" type="button">Probar</button>`, c => { c.querySelector('#sOn').onchange = e => { E.sonido = e.target.checked; guardar(); Son.abre(); portada(); }; c.querySelector('#sVol').oninput = e => { E.volumen = +e.target.value; guardar(); Son.abre(); }; c.querySelector('#sPrueba').onclick = () => { Son.abre(); Son.bate(2); }; }],
+  avisos: ['Avisos', () => `<p>Para no perder la racha, añade un recordatorio diario a tu calendario.</p><label class="campoF"><span>Hora</span><select id="aHora">${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === 20 ? ' selected' : ''}>${h}:00</option>`).join('')}</select></label><button class="boton rojo" id="aIcs" type="button">Descargar recordatorio</button><label class="check" style="margin-top:20px"><input type="checkbox" id="aNot"${E.avisos ? ' checked' : ''}><span>Avisarme cuando salga la misión nueva<small>Solo funciona mientras el juego esté abierto en una pestaña del ordenador.</small></span></label>`, c => {
+    c.querySelector('#aIcs').onclick = () => { const h = c.querySelector('#aHora').value.padStart(2, '0'), d = new Date(), f = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Home Run Diario//ES', 'BEGIN:VEVENT', 'UID:recordatorio@homerundiario', `DTSTAMP:${f}T000000Z`, `DTSTART:${f}T${h}0000`, 'DURATION:PT5M', 'RRULE:FREQ=DAILY', 'SUMMARY:⚾ Misión de Home Run Diario', 'DESCRIPTION:' + enlace(), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Home Run Diario', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'home-run-diario.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+    c.querySelector('#aNot').onchange = async e => { const q = e.target; if (q.checked) { let p = 'denied'; try { p = 'Notification' in window ? await Notification.requestPermission() : 'denied'; } catch (x) { /* no disponible */ } if (p !== 'granted') { q.checked = false; chivar('El navegador no permite avisos en esta página'); } } E.avisos = q.checked; guardar(); };
+  }],
+  privacidad: ['Privacidad', () => `${CONFIG.titular ? `<p>Responsable: ${esc(CONFIG.titular)}${CONFIG.contacto ? `, ${esc(CONFIG.contacto)}` : ''}.</p>` : ''}<p>Home Run Diario no pide registro ni tiene servidor propio de usuarios. Tu nombre, tus puntos y tus ajustes no salen de tu dispositivo, salvo que tú compartas un resultado.</p><h3>Qué se guarda en tu navegador</h3><p>Usamos localStorage, un almacén local del navegador, con una sola clave llamada «${CLAVE}». Contiene tu progreso, récords, medallas, racha, perfil, ajustes y tu elección sobre publicidad. Es imprescindible para que el juego recuerde tu partida. No caduca: se queda hasta que lo borres.</p><h3>Cómo borrarlo</h3><p>Desde <button class="enlace" data-a="perfil">Perfil</button> o eliminando los datos del sitio en tu navegador.</p><h3>Alojamiento</h3><p>El proveedor que aloja la web puede registrar datos técnicos, como la dirección IP, para servir la página y protegerla.</p><h3>Publicidad</h3><p>${CONFIG.adsenseCliente ? 'Los anuncios los sirve Google AdSense. Google y sus socios pueden usar cookies y tratar datos como la IP para mostrarlos y medirlos. Solo se cargan si los aceptas.' : 'Ahora mismo no hay anuncios ni se carga nada de terceros. Si eso cambia, solo se activarán con tu permiso.'} Puedes cambiar tu elección en <button class="enlace" data-a="cookies">Cookies</button>.</p>`],
+  cookies: ['Cookies', () => `<label class="check"><input type="checkbox" checked disabled><span>Necesarias<small>Guardan tu progreso y tus ajustes en este navegador. Sin ellas el juego no puede recordarte.</small></span></label><label class="check"><input type="checkbox" id="cAds"${E.anuncios ? ' checked' : ''}><span>Publicidad<small>${CONFIG.adsenseCliente ? 'Permite cargar anuncios de Google AdSense, que pueden usar cookies.' : 'Ahora no hay anuncios. Tu elección se aplicará si se activan.'}</small></span></label><div class="fila"><button class="boton rojo" id="cOk" type="button">Guardar elección</button></div>`, c => c.querySelector('#cOk').onclick = () => { consentir(c.querySelector('#cAds').checked); dlg.close(); chivar('Elección guardada'); }]
+};
+function bannerCookies(v) { $('cookies').hidden = !v; document.body.classList.toggle('con-cookies', v); }
+function consentir(v) { const antes = E.anuncios; E.anuncios = v; guardar(); bannerCookies(false); if (v) cargarAnuncios(); else if (antes && CONFIG.adsenseCliente) location.reload(); }
+function cargarAnuncios() { // Google AdSense: solo con cliente configurado y permiso concedido
+  if (!CONFIG.adsenseCliente || !E.anuncios || document.querySelector('script[data-ads]')) return;
+  const s = document.createElement('script'); s.async = true; s.dataset.ads = '1'; s.crossOrigin = 'anonymous'; s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(CONFIG.adsenseCliente); document.head.append(s);
+  if (CONFIG.adsenseBloque) { $('anuncio').hidden = false; $('anuncio').innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(CONFIG.adsenseCliente)}" data-ad-slot="${esc(CONFIG.adsenseBloque)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`; (window.adsbygoogle = window.adsbygoogle || []).push({}); }
+}
+function accion(a, v) {
+  Son.abre();
+  if (a === 'inicio') { J = null; Estadio.limpia(); $('lunar').classList.remove('ver'); dlg.close(); ver('portada'); }
+  else if (a === 'diaria') { dlg.close(); empezarDiaria(); }
+  else if (a === 'sigueArchivo') empezarArchivo();
+  else if (a === 'jugarArchivo') { dlg.close(); empezarArchivo(+v); }
+  else if (a === 'verMision') finMision(true);
+  else if (a === 'verTurno') { const M = mision(), t = M.turnos[v]; abrir('Respuestas', htmlRespuestas(M.ids[v], t ? t.r : [])); }
+  else if (a === 'practica') { if (J && J.modo === 'practica' && !dlg.open) empezarPractica(); else accion('elegir'); }
+  else if (a === 'jugarPractica') { dlg.close(); empezarPractica(); }
+  else if (a === 'compartir') compartir(textoResultado(J.compartir));
+  else if (a === 'enviarReto') compartir(`⚾ Te reto a HOME RUN DIARIO\n${E.mejorMision ? `Mi mejor misión: ${fmt(E.mejorMision)} puntos. ` : ''}¿Puedes superarme?\n${enlace(E.mejorMision ? '?reto=' + E.mejorMision : '')}`.trim());
+  else if (a === 'borrarSi') { const c = E.anuncios; E = vacio(); E.reglas = 2; E.anuncios = c; guardar(); J = null; dlg.close(); ver('portada'); chivar('Progreso borrado'); }
+  else if (PANT[a]) abrir(PANT[a][0], PANT[a][1](), PANT[a][2]);
+}
+
+/* ============ ARRANQUE ============ */
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) accion(b.dataset.a, b.dataset.v); });
+$('bDiaria').onclick = () => accion('diaria');
+$('bSonido').onclick = () => { E.sonido = !E.sonido; guardar(); Son.abre(); portada(); };
+$('ventX').onclick = () => dlg.close(); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('alBate').onclick = alBate; $('saltar').onclick = () => Estadio.saltar();
+$('salir').onclick = () => {
+  if (J && J.activo && J.modo === 'diaria') return abrir('¿Dejar la pregunta?', '<p>Si sales, esta pregunta cuenta como jugada. El reloj sigue corriendo.</p><div class="fila"><button class="boton rojo" id="sigue" type="button">Seguir jugando</button><button class="boton verde" data-a="inicio">Salir</button></div>', c => c.querySelector('#sigue').onclick = () => { dlg.close(); $('caja').focus(); });
+  accion('inicio');
+};
+$('forma').onsubmit = e => { e.preventDefault(); $('caja').focus({ preventScroll: true }); responder($('caja').value); };
+$('caja').oninput = () => aviso('');
+setTimeout(() => (window.requestIdleCallback || setTimeout)(entiende), 600);
+$('cookies').onclick = e => { const c = e.target.dataset.c; if (c === 'cfg') accion('cookies'); else if (c) consentir(c === 'si'); };
+$('tablaR').innerHTML = tablaRarezas(); $('nRespuestas').textContent = fmt(Math.floor(TOTALES.reduce((a, b) => a + b) / 1000) * 1000);
+$('pie').innerHTML = [['como', 'Cómo se juega'], ['faq', 'Preguntas frecuentes'], ['invitar', 'Invitar a un amigo'], ['privacidad', 'Privacidad'], ['cookies', 'Cookies']].map(([a, t]) => `<button class="enlace" type="button" data-a="${a}">${t}</button>`).join('');
+const reto = parseInt(new URLSearchParams(location.search).get('reto'), 10);
+if (reto > 0 && reto < 1e6) { $('reto').hidden = false; $('reto').textContent = `Te han retado: supera ${fmt(reto)} puntos`; }
+if (E.anuncios === null) bannerCookies(true); else cargarAnuncios();
+bombillas($('titulo'), ['HOME RUN', 'DIARIO'], { fondo: '' });
+addEventListener('resize', ajustar); if (window.visualViewport) { visualViewport.addEventListener('resize', ajustar); visualViewport.addEventListener('scroll', ajustar); }
+document.addEventListener('visibilitychange', () => { if (Son.ctx) document.hidden ? Son.ctx.suspend().catch(() => {}) : Son.abre(); });
+ver('portada'); Estadio.arranca();
+if (location.hash === '#pruebas') window.HRD = { Son, crearSonido, BANCO, respuestasDe, entiende, RETOS, anotar, misionDe, CICLO, Estadio, pregunta, responder, get E() { return E; }, get J() { return J; } };
+})();
+</script>
+</body>
+</html>
