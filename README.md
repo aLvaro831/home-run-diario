@@ -2,6 +2,8 @@
 
 Juego web que mezcla trivia y béisbol. Cada día hay una misión: cuanto más rara sea tu respuesta, más lejos sale la pelota.
 
+**[Jugar ahora](https://alvaro831.github.io/home-run-diario/)**
+
 ![Pantalla de inicio del juego](capturas/inicio.png)
 
 ## Qué tiene
@@ -16,7 +18,7 @@ Juego web que mezcla trivia y béisbol. Cada día hay una misión: cuanto más r
 
 ## Jugar
 
-Descarga `publicar/index.html` y ábrelo en el navegador.
+Juega en [alvaro831.github.io/home-run-diario](https://alvaro831.github.io/home-run-diario/), o descarga `publicar/index.html` y ábrelo en el navegador.
 
 ## Modificarlo
 
